@@ -2,17 +2,40 @@ import CustomButton from "@/component/CustomButton";
 import InputField from "@/component/InputField";
 import OAuth from "@/component/OAuth";
 import { icons, images } from "@/constant";
-import { Link } from "expo-router";
+import { useSignIn } from "@clerk/clerk-expo";
+import { Link, router } from "expo-router";
 import React from "react";
-import { Image, ScrollView, Text, View } from "react-native";
+import { Alert, Image, ScrollView, Text, View } from "react-native";
 
 const SignIn = () => {
   const [form, setForm] = React.useState({
-    email: "",
-    password: "",
+    email: "malik@yopmail.com",
+    password: "Malikhannan.",
   });
 
-  const onSignInPress = () => {};
+  const { signIn, setActive, isLoaded } = useSignIn();
+
+  const onSignInPress = async () => {
+    if (!isLoaded) return;
+
+    try {
+      const signInAttempt = await signIn.create({
+        identifier: form.email,
+        password: form.password,
+      });
+      if (signInAttempt.status === "complete") {
+        await setActive({ session: signInAttempt.createdSessionId });
+        router.replace("/");
+      } else {
+        Alert.alert("Error", "Something went wrong");
+      }
+    } catch (err: any) {
+      Alert.alert(
+        "Error",
+        err?.errors?.[0]?.longMessage || "Something went wrong"
+      );
+    }
+  };
   return (
     <ScrollView className="flex-1 bg-white">
       <View className="flex-1 bg-white">
